@@ -1,8 +1,20 @@
 # Sveltia CMS Additions on Cloudflare Workers
 
-This repository deploys [Sveltia CMS Additions](https://github.com/sveltia/sveltia-cms-additions) to Cloudflare Workers. It only contains configuration: the code comes from the `@sveltia/cms-additions` npm package.
+This repository deploys [Sveltia CMS Additions](https://github.com/sveltia/sveltia-cms-additions) to Cloudflare Workers. The code comes from the `@sveltia/cms-additions` npm package, with one addition of our own: [approval](#approval).
 
 See the [setup guide](https://github.com/sveltia/sveltia-cms-additions/blob/main/docs/setup.md) for connecting the CMS and the first-run wizard.
+
+## Approval
+
+The service gives editors and admins the same GitHub token, which can write to every branch. `src/approval.js` sits in front of it so that editors submit and admins publish:
+
+- Only an admin gets the GitHub token. Everyone else gets a sealed copy that only this Worker can open.
+- The CMS sends its GitHub requests to `/gh` (`api_root` in the CMS configuration). With a sealed token, `/gh` allows reading, and writing content files to `cms/*` branches and their pull requests. It refuses everything else, such as merging or writing to `main`.
+- An admin can’t merge a pull request from the CMS if it changes anything besides content.
+
+The seal is derived from `ADMIN_SECRET`, so there is nothing else to set.
+
+The list of allowed requests matches what Sveltia CMS sends. After updating the CMS on the website or this service, run `npm test`, then save, submit and publish an entry with one account of each kind.
 
 ## Dependencies
 
