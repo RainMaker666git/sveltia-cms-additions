@@ -11,7 +11,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@sveltia/cms-additions": "1.5.0"
+    "@sveltia/cms-additions": "1.5.1"
   },
   "devDependencies": {
     "wrangler": "4.176.2"
